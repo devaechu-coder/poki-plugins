@@ -25,12 +25,16 @@ import java.util.Map;
 public final class PokiUI extends JavaPlugin implements Listener {
 
     private final Map<String, String> titles = new HashMap<>();
+    private ShopGuard shopGuard;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        shopGuard = new ShopGuard(this);
         load();
         getServer().getPluginManager().registerEvents(this, this);
+        // SimpleShopJS 상점: 마우스휠 구매 막기 · 시프트+우클릭 남은 만큼 팔기
+        if (shopGuard.hook()) getServer().getPluginManager().registerEvents(shopGuard, this);
         // 포키 롤리팝: 배부르면 못 먹게 (PokiDonate 가 없어도 동작하도록 여기에도 둠)
         if (getServer().getPluginManager().getPlugin("PokiDonate") == null)
             getServer().getPluginManager().registerEvents(new LollipopGuard(), this);
@@ -46,6 +50,8 @@ public final class PokiUI extends JavaPlugin implements Listener {
                 if (v != null && !v.isEmpty()) titles.put(k, ChatColor.translateAlternateColorCodes('&', v));
             }
         }
+        shopGuard.blockWheel = getConfig().getBoolean("shop.block-mouse-wheel", true);
+        shopGuard.sellPartial = getConfig().getBoolean("shop.sell-partial-stack", true);
         getLogger().info("제목 바꾸기 " + titles.size() + "개: " + String.join(", ", titles.keySet()));
     }
 
