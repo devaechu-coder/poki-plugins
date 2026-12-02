@@ -371,8 +371,8 @@ final class Titles implements CommandExecutor, TabCompleter {
                 boolean autoEquip = list.size() == 1 && (list.get(0).text() ? o.equippedText == null : o.equipped == null);
                 if (autoEquip) { if (list.get(0).text()) o.equippedText = list.get(0).id(); else o.equipped = list.get(0).id(); }
                 save();
-                // 서버 최초 — 칭호 하나씩 줄 때만 (전체 지급은 테스트용이라 최초로 안 침)
-                if (list.size() == 1) checkFirst(t, list.get(0));
+                // 서버 최초 — 이미지 칭호를 하나씩 줄 때만 (전체 지급은 테스트용, 글씨 칭호는 운영진이 만들어 주는 거라 최초로 안 침)
+                if (list.size() == 1 && !list.get(0).text()) checkFirst(t, list.get(0));
                 if (t.getPlayer() != null) {
                     plugin.refresh(t.getPlayer());
                     for (Def d : list)
