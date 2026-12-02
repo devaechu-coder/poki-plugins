@@ -15,6 +15,7 @@
 | [PokiTown](PokiTown/) | 마을 — Towny 마을 정보를 포키폰 마을 앱·머리 위 마을 표시에 넘겨줌 (`/마을앱`) |
 | [PokiAfk](PokiAfk/) | 잠수 킥 — 1시간 동안 활동 없으면 킥, 1분 전 경고 (`/잠수`) |
 | [PokiMail](PokiMail/) | 우편함 — 운영진 보상을 접속 안 해도 받게, 인벤이 꽉 차면 우편함으로 (`/우편함`, `/우편`) |
+| [PokiLogFilter](PokiLogFilter/) | 서버 로그에서 필요 없는 줄 빼기 — 치지직 채팅·재접속 반복 (`/로그필터`) |
 
 각 폴더에서 `mvn package` 로 빌드.
 
