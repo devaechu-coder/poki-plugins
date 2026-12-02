@@ -9,7 +9,7 @@
 # 새 칭호: 리소스팩에 배지 PNG + 글자 코드 추가 → 여기 추가 → /칭호 리로드
 
 # 기본 칭호 목록 버전 (플러그인이 관리 — 건드리지 않기)
-version: 5
+version: 6
 
 titles:
   초보:
@@ -156,3 +156,45 @@ titles:
     glyph: 'E118'
     chat: '&#FF7EB6[포키 1호 커플]'
     tier: '특별'
+  브론즈:
+    name: '브론즈'
+    type: image
+    glyph: 'E119'
+    chat: '&#CD7F32[브론즈]'
+    tier: '랭크'
+  실버:
+    name: '실버'
+    type: image
+    glyph: 'E11A'
+    chat: '&#C9D1D9[실버]'
+    tier: '랭크'
+  골드:
+    name: '골드'
+    type: image
+    glyph: 'E11B'
+    chat: '&#FFD36B[골드]'
+    tier: '랭크'
+  플래티넘:
+    name: '플래티넘'
+    type: image
+    glyph: 'E11C'
+    chat: '&#9FE3FF[플래티넘]'
+    tier: '랭크'
+  마스터:
+    name: '마스터'
+    type: image
+    glyph: 'E11D'
+    chat: '&#B48CFF[마스터]'
+    tier: '랭크'
+  랭크배틀왕:
+    name: '랭크배틀왕'
+    type: image
+    glyph: 'E11E'
+    chat: '&#FF5A5A[랭크배틀왕]'
+    tier: '랭크'
+  뮤츠의_선택받은자:
+    name: '뮤츠의 선택받은자'
+    type: image
+    glyph: 'E11F'
+    chat: '&#A77BFF[뮤츠의 선택받은자]'
+    tier: '희귀'
