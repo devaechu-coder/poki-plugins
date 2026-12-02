@@ -221,6 +221,69 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "poki:font/titles/t25.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue119"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "poki:font/titles/t26.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue11a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "poki:font/titles/t27.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue11b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "poki:font/titles/t28.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue11c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "poki:font/titles/t29.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue11d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "poki:font/titles/t30.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue11e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "poki:font/titles/t31.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue11f"
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "\ue800": -1,
