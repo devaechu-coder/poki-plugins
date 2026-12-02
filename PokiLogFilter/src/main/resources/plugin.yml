@@ -1,0 +1,17 @@
+name: PokiLogFilter
+version: ${project.version}
+main: kr.devaechu.pokilogfilter.PokiLogFilter
+api-version: '1.21'
+load: STARTUP
+author: DevAechu
+description: 서버 로그(콘솔·latest.log)에서 필요 없는 줄 빼기 — 치지직 채팅·재접속 반복 등
+commands:
+  pokilogfilter:
+    description: 로그 거르기 상태·리로드 (운영진)
+    usage: /로그필터 <상태|리로드>
+    aliases: [로그필터]
+    permission: pokilogfilter.admin
+permissions:
+  pokilogfilter.admin:
+    description: /로그필터
+    default: op

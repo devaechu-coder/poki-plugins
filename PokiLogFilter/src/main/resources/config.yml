@@ -1,0 +1,22 @@
+# 포키 로그 거르기 (PokiLogFilter)
+# 아래 규칙에 맞는 줄은 콘솔·logs/latest.log 에 안 남음 (게임 안 채팅·동작은 그대로)
+# 규칙 = 정규식. "로거이름: 메시지" 한 줄에 대고 검사 (예: "ChzzkLink: [치지직 채팅] 닉: 안녕")
+# 바꾼 뒤 /로그필터 리로드
+
+rules:
+  # 치지직 채팅 중계 — 방송만 켜면 마크에 없는 사람 채팅까지 계속 찍힘
+  chzzk-chat:
+    enabled: true
+    pattern: '^ChzzkLink: (\[ChzzkLink\] )?\[치지직 채팅\] '
+  # 치지직 연결 재시도 반복 (방송 끈 스트리머가 10초마다 3줄 + 오류 내용)
+  chzzk-reconnect:
+    enabled: true
+    pattern: '^ChzzkLink: (\[ChzzkLink\] )?\[ChzzkLink\]\[[^\]]+\] (소켓 연결 중|소켓 연결 오류|세션 URL 발급 중)'
+  # "OOO moved too quickly / wrongly" (바닐라 이동 경고 — 탈것 탈 때 아주 많이 찍힘)
+  moved-wrongly:
+    enabled: false
+    pattern: 'moved (too quickly|wrongly)'
+  # PokemonKillSideMod 디버그 줄
+  pokemon-fainted-debug:
+    enabled: false
+    pattern: '^PokemonKillSideMod: \[디버그\]'
