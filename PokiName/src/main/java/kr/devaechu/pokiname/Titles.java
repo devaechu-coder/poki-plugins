@@ -306,15 +306,19 @@ final class Titles implements CommandExecutor, TabCompleter {
                 plugin.refresh(p);
                 s.sendMessage(PokiName.color("&a" + (img && txt ? "칭호를 모두" : img ? "이미지 칭호를" : "글씨 칭호를") + " 뺐어요."));
             }
+            case "색", "colors" -> {
+                if (!admin) { noPerm(s); return true; }
+                showColors(s, label);
+            }
             case "만들기", "create", "수정", "edit" -> {
                 if (!admin) { noPerm(s); return true; }
                 boolean create = sub.equals("만들기") || sub.equals("create");
                 if (a.length < 3) {
-                    s.sendMessage(PokiName.color("&e/" + label + " " + (create ? "만들기" : "수정") + " <이름> <색> &7- 띄어쓰기는 _ · 색: #FF7F7F 또는 그라데이션 #FF7F7F-#FFD36B"));
+                    s.sendMessage(PokiName.color("&e/" + label + " " + (create ? "만들기" : "수정") + " <이름> <색> &7- 띄어쓰기는 _ · 색: 분홍 · 노을 · 분홍-하늘 · #FF7F7F &8(/" + label + " 색 &8으로 목록)"));
                     return true;
                 }
                 String col = normColor(a[2]);
-                if (col == null) { s.sendMessage(PokiName.color("&c색은 #FF7F7F 나 #FF7F7F-#FFD36B (그라데이션), &e 같은 색 코드로 적어 주세요.")); return true; }
+                if (col == null) { s.sendMessage(PokiName.color("&c모르는 색이에요: " + a[2] + " &7— /" + label + " 색 &7으로 색 이름을 보거나 #FF7F7F 처럼 적어 주세요.")); return true; }
                 if (create) {
                     String id = a[1].trim().replace(' ', '_').toLowerCase(Locale.ROOT);
                     String name = a[1].replace('_', ' ').trim();
@@ -503,7 +507,8 @@ final class Titles implements CommandExecutor, TabCompleter {
         s.sendMessage(PokiName.color("&e/" + label + " &7- 내 칭호 목록 (눌러서 장착)"));
         s.sendMessage(PokiName.color("&e/" + label + " 장착 <칭호> &7/ &e/" + label + " 해제 [이미지|글씨|전체]"));
         if (s.hasPermission(ADMIN)) {
-            s.sendMessage(PokiName.color("&6/" + label + " 만들기 <이름> <색> &7- 글씨 칭호 바로 만들기 (#FF7F7F, 그라데이션 #FF7F7F-#FFD36B)"));
+            s.sendMessage(PokiName.color("&6/" + label + " 만들기 <이름> <색> &7- 글씨 칭호 바로 만들기 (색: 분홍 · 노을 · 분홍-하늘 · #FF7F7F)"));
+            s.sendMessage(PokiName.color("&6/" + label + " 색 &7- 쓸 수 있는 색 이름 보기 (그 색으로 보여줌, 누르면 명령어 채우기)"));
             s.sendMessage(PokiName.color("&6/" + label + " 수정 <글씨 칭호> <색> &7/ &6/" + label + " 삭제 <글씨 칭호> &7- 삭제하면 가진 사람들한테서도 회수"));
             s.sendMessage(PokiName.color("&6/" + label + " 지급 <마크닉> <칭호|전체> &7- 칭호 주기"));
             s.sendMessage(PokiName.color("&6/" + label + " 회수 <마크닉> <칭호|전체> &7- 칭호 뺏기"));
@@ -525,7 +530,7 @@ final class Titles implements CommandExecutor, TabCompleter {
         boolean admin = s.hasPermission(ADMIN);
         if (a.length == 1) {
             List<String> subs = new ArrayList<>(List.of("장착", "해제"));
-            if (admin) subs.addAll(List.of("지급", "회수", "보기", "전체", "만들기", "수정", "삭제", "최초", "최초초기화", "리로드"));
+            if (admin) subs.addAll(List.of("지급", "회수", "보기", "전체", "만들기", "수정", "삭제", "색", "최초", "최초초기화", "리로드"));
             for (String o : subs) if (o.startsWith(a[0])) out.add(o);
             return out;
         }
@@ -535,7 +540,9 @@ final class Titles implements CommandExecutor, TabCompleter {
         } else if (a.length == 2 && admin && List.of("수정", "edit", "삭제", "delete").contains(sub)) {
             for (Def d : defs.values()) if (d.text() && d.id().startsWith(a[1])) out.add(d.id());
         } else if (a.length == 3 && admin && List.of("만들기", "create", "수정", "edit").contains(sub)) {
-            if (a[2].isEmpty()) { out.add("#FF7F7F"); out.add("#8FD3FF-#C9A7FF"); }
+            for (String n : COLOR_NAMES.keySet()) if (n.startsWith(a[2])) out.add(n);
+            for (String n : GRADIENT_NAMES.keySet()) if (n.startsWith(a[2])) out.add(n);
+            if (a[2].isEmpty()) out.add("#FF7F7F");
         } else if (a.length == 2 && (sub.equals("장착") || sub.equals("equip")) && s instanceof Player p) {
             Owned o = players.get(p.getUniqueId());
             if (o != null) for (String id : o.owned) if (id.startsWith(a[1])) out.add(id);
@@ -651,20 +658,74 @@ final class Titles implements CommandExecutor, TabCompleter {
     private static final java.util.regex.Pattern ONE_HEX = java.util.regex.Pattern.compile("#?([0-9a-fA-F]{6})");
 
     /** "#FF7F7F" · "FF7F7F" · "#FF7F7F-#FFD36B" · "&e" → 저장 형식 ("#FF7F7F", "#FF7F7F-#FFD36B", "&e"). 틀리면 null */
+    /** 글씨 칭호 색 이름 — /칭호 만들기 낚시왕 분홍 · 분홍-하늘 처럼 이름으로 (색 코드 몰라도 됨) */
+    static final Map<String, String> COLOR_NAMES = new LinkedHashMap<>();
+    static final Map<String, String> GRADIENT_NAMES = new LinkedHashMap<>();
+    static {
+        String[][] one = {
+                {"빨강", "#FF5555"}, {"주황", "#FFAA44"}, {"노랑", "#FFE066"}, {"연두", "#A8E66B"}, {"초록", "#55CC77"},
+                {"민트", "#7FFFD4"}, {"하늘", "#8FD3FF"}, {"파랑", "#5B8CFF"}, {"남색", "#4B5BD6"}, {"보라", "#B48CFF"},
+                {"분홍", "#FF8FC8"}, {"연분홍", "#FFC0DA"}, {"금색", "#FFD36B"}, {"은색", "#C9D1D9"}, {"갈색", "#C8925A"},
+                {"흰색", "#FFFFFF"}, {"회색", "#AAAAAA"}};
+        for (String[] c : one) COLOR_NAMES.put(c[0], c[1]);
+        String[][] two = {
+                {"노을", "#FF7F7F-#FFD36B"}, {"불꽃", "#FF5555-#FFAA44"}, {"황금", "#FFD36B-#FFAA44"}, {"꽃", "#FF8FC8-#B48CFF"},
+                {"솜사탕", "#FFC0DA-#8FD3FF"}, {"오로라", "#8FD3FF-#C9A7FF"}, {"바다", "#5B8CFF-#7FFFD4"}, {"숲", "#A8E66B-#2E8B57"},
+                {"밤하늘", "#4B5BD6-#B48CFF"}};
+        for (String[] c : two) GRADIENT_NAMES.put(c[0], c[1]);
+    }
+
     static String normColor(String in) {
         if (in == null) return null;
         String s = in.trim();
+        if (GRADIENT_NAMES.containsKey(s)) return GRADIENT_NAMES.get(s);
         if (s.matches("(&[0-9a-fA-Fk-oK-OrR])+")) return s.toLowerCase(Locale.ROOT);
         String[] parts = s.split("-");
         if (parts.length < 1 || parts.length > 2) return null;
         StringBuilder out = new StringBuilder();
         for (String part : parts) {
+            String named = COLOR_NAMES.get(part.trim());
+            if (named != null) {
+                if (out.length() > 0) out.append('-');
+                out.append(named);
+                continue;
+            }
             java.util.regex.Matcher m = ONE_HEX.matcher(part.trim());
             if (!m.matches()) return null;
             if (out.length() > 0) out.append('-');
             out.append('#').append(m.group(1).toUpperCase(Locale.ROOT));
         }
         return out.toString();
+    }
+
+    /** /칭호 색 — 색 이름을 그 색으로 보여줌 (누르면 채팅창에 만들기 명령어가 채워짐) */
+    private void showColors(CommandSender s, String label) {
+        s.sendMessage(PokiName.color("&d── 글씨 칭호 색 ── &7이름을 누르면 명령어가 채워져요 (이름만 바꿔서 엔터)"));
+        sendColorRow(s, label, "&7한 색: ", COLOR_NAMES);
+        sendColorRow(s, label, "&7그라데이션: ", GRADIENT_NAMES);
+        s.sendMessage(PokiName.color("&7두 색 섞기: &f분홍-하늘 &7처럼 이름 두 개를 - 로 · 직접: &f#FF7F7F &7/ &f#FF7F7F-#FFD36B"));
+    }
+
+    private void sendColorRow(CommandSender s, String label, String head, Map<String, String> colors) {
+        if (!(s instanceof Player p)) {
+            StringBuilder sb = new StringBuilder(head);
+            for (Map.Entry<String, String> e : colors.entrySet()) sb.append(paint(e.getKey(), e.getValue())).append("&r ");
+            s.sendMessage(PokiName.color(sb.toString()));
+            return;
+        }
+        List<BaseComponent> row = new ArrayList<>();
+        for (BaseComponent b : TextComponent.fromLegacyText(PokiName.color(head))) row.add(b);
+        for (Map.Entry<String, String> e : colors.entrySet()) {
+            BaseComponent[] word = TextComponent.fromLegacyText(PokiName.color(paint(e.getKey(), e.getValue())));
+            for (BaseComponent b : word) {
+                b.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + label + " 만들기 칭호이름 " + e.getKey()));
+                b.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        new Text(PokiName.color(paint("[예시 칭호]", e.getValue()) + "\n&7" + e.getValue() + "\n&e누르면 명령어 채우기"))));
+                row.add(b);
+            }
+            row.add(new TextComponent(" "));
+        }
+        p.spigot().sendMessage(row.toArray(new BaseComponent[0]));
     }
 
     /** 글씨 칭호 정의 — chat = "[이름]" 에 색(그라데이션)을 입힌 것 */
