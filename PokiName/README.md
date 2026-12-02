@@ -64,7 +64,7 @@ mvn package
 칭호는 한글 이름으로 쓴다. 띄어쓰기는 `_` 로 (`/칭호 지급 애츄 포켓몬_마스터`), 그냥 띄어 써도 됨. Tab 자동완성 지원.
 영어로는 `/ptitle`. 권한: `pokiname.title` (모두, 보기·장착), `pokiname.title.admin` (OP, 지급·회수·리로드)
 
-- **서버 최초**: 칭호를 서버에서 처음 받으면 전체 채팅 + 화면 큰 글씨 + 효과음 (config `title.first`). 하나씩 지급할 때만, `전체` 지급은 안 침. 칭호별로 끄려면 titles.yml 에 `announce-first: false`. 기록은 `first-titles.yml`
+- **서버 최초**: 칭호를 서버에서 처음 받으면 전체 채팅 + 화면 큰 글씨 + 효과음 (config `title.first`). 이미지 칭호를 하나씩 지급할 때만 (`전체` 지급·글씨 칭호는 안 침). 칭호별로 끄려면 titles.yml 에 `announce-first: false`. 기록은 `first-titles.yml`
 - 지급은 콘솔에서도 됨 → 다른 플러그인 보상(후원 보상, 체육관 클리어 등)에서 `칭호 지급 {player} 후원자` 식으로 연결
 - 칭호 목록: `plugins/PokiName/titles.yml` (명령어 이름, 칭호 이름, 배지 글자 코드, Tab·채팅 글씨, 등급)
 - 가진 칭호: `plugins/PokiName/player-titles.yml`
@@ -135,6 +135,7 @@ main 에 올리면 GitHub Actions 가 빌드하고, pom.xml 버전이 새로우�
 
 ## 버전
 
+- 2.0.2 — 글씨 칭호는 줄 때 '서버 최초' 기록·알림 안 함 (이미지 칭호만)
 - 2.0.1 — 채팅에 한글닉 ("한글닉: 메시지", NickName 플러그인이 하던 것). config `chat.enabled` · `chat.format`
 - 2.0.0 — 글씨 칭호(`/칭호 만들기·수정·삭제`, 그라데이션 색) + 장착 칸 2개(이미지·글씨 하나씩, 옛 장착은 이미지 칸으로 · player-titles.yml.old 백업) + 머리 위 마을 표시(PokiTown, `title.town.enabled` — 처음엔 꺼짐). Tab 은 이미지 > 글씨 하나만. 칭호 파일 저장 비동기, 이름표 글씨는 바뀔 때만 갱신
 - 1.8.0 — 예전 NickName 플러그인 합치기: 처음 켤 때 plugins/NickName/config.yml 닉네임을 한글닉으로 가져옴(이미 있는 사람은 그대로), `/한글닉 가져오기 [덮어쓰기]`, `/닉네임설정 <플레이어> <닉|삭제>` 호환, NickName 이 꺼져 있으면 `%nickname_name%`·`%nickname_raw%` 도 한글닉으로 대답
