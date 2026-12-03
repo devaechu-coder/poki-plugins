@@ -293,6 +293,15 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "poki:font/titles/t33.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue121"
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "\ue800": -1,
