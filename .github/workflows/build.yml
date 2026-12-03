@@ -101,8 +101,58 @@ jobs:
             echo "$TAG 은 이미 있음 — 건너뜀"
           else
             gh release create "$TAG" "$PACK.zip" --title "$PACK ${{ steps.rp.outputs.ver }}" \
-              --notes "resourcepacks-poki.zip 안에 넣어서 R2 에 올리기 (sha1 ${{ steps.rp.outputs.sha1 }})"
+              --notes "main 에 올리면 R2 베타 칸 resourcepacks-poki.zip 에 자동으로 끼워 넣음 → poki-mods 출시 (sha1 ${{ steps.rp.outputs.sha1 }})"
           fi
+
+  # 리소스팩 묶음(resourcepacks-poki.zip) 안의 PokiTitles-RP.zip 을 새 버전으로 바꿔 끼워 베타 칸에 올림
+  # (다른 팩·순서는 그대로). 실제 칸(poki/)으로는 poki-mods "출시" 가 옮김
+  rp-r2:
+    needs: resourcepack
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2: ${{ secrets.R2_ENDPOINT }}
+      BUCKET: poki-files
+      PREFIX: poki-beta
+      PACK: PokiTitles-RP
+    steps:
+      - uses: actions/checkout@v4
+      - name: 묶음에 끼워 올리기
+        run: |
+          s3() { aws s3 --endpoint-url "$R2" "$@"; }
+          VER=$(tr -d '[:space:]' < "$PACK/VERSION")
+          gh release download "$PACK-v$VER" -p "$PACK.zip" -D new --clobber
+          if ! s3 cp "s3://$BUCKET/$PREFIX/resourcepacks-poki.zip" cur.zip 2>/dev/null && ! s3 cp "s3://$BUCKET/poki/resourcepacks-poki.zip" cur.zip; then
+            echo "::warning::R2 에 resourcepacks-poki.zip 이 없어서 건너뜀"; exit 0
+          fi
+          python3 - "$PACK.zip" <<'PY'
+          import zipfile, hashlib, sys, time
+          name = sys.argv[1]
+          new = open('new/' + name, 'rb').read()
+          src = zipfile.ZipFile('cur.zip')
+          names = [i.filename for i in src.infolist()]
+          if name in names and hashlib.sha1(src.read(name)).digest() == hashlib.sha1(new).digest():
+              print('묶음 안 ' + name + ' 이 이미 같음 — 안 올림'); open('same', 'w').close(); sys.exit(0)
+          out = zipfile.ZipFile('out.zip', 'w', zipfile.ZIP_STORED)
+          for i in src.infolist():
+              if i.filename == name:
+                  out.writestr(zipfile.ZipInfo(name, time.localtime()[:6]), new)
+              else:
+                  out.writestr(i, src.read(i.filename))
+          if name not in names:
+              out.writestr(zipfile.ZipInfo(name, time.localtime()[:6]), new)  # 없으면 맨 끝(우선순위 높음)에
+          out.close()
+          for i in zipfile.ZipFile('out.zip').infolist(): print(i.file_size, i.filename)
+          PY
+          if [ -f same ]; then exit 0; fi
+          s3 cp out.zip "s3://$BUCKET/$PREFIX/resourcepacks-poki.zip" --content-type application/zip
+          echo "올림 (베타) resourcepacks-poki.zip ← $PACK $VER"
 
   # main 에 올리면(PR 머지) R2(poki-files) 베타 칸 poki-beta/server/plugins/<이름>-<버전>.jar + plugins.json 갱신
   # 실제 서버(poki/)로는 poki-mods 레포 Actions → "출시" 버튼으로 옮김
