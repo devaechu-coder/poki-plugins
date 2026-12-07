@@ -9,7 +9,7 @@
 # 새 칭호: 리소스팩에 배지 PNG + 글자 코드 추가 → 여기 추가 → /칭호 리로드
 
 # 기본 칭호 목록 버전 (플러그인이 관리 — 건드리지 않기)
-version: 8
+version: 9
 
 titles:
   초보:
@@ -209,4 +209,10 @@ titles:
     type: image
     glyph: 'E121'
     chat: '&#FF4A4A[붉은 달의 포효]'
+    tier: '희귀'
+  황금_팔딱이:
+    name: '황금 팔딱이'
+    type: image
+    glyph: 'E122'
+    chat: '&#FFC83D[황금 팔딱이]'
     tier: '희귀'
