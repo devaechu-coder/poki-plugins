@@ -226,9 +226,11 @@ public final class PokiName extends JavaPlugin implements Listener, CommandExecu
         }
         String nick = v[1];
 
+        boolean hiddenWorld = hiddenWorld(p);
         if (team == null) team = sb.registerNewTeam(teamName);
         Team old = sb.getEntryTeam(p.getName());
-        if (old != null && !old.getName().equals(teamName)) old.removeEntry(p.getName());
+        // 이름표 숨김 월드(데바데 등)에서는 미니게임이 넣은 팀을 건드리지 않음
+        if (!hiddenWorld && old != null && !old.getName().equals(teamName)) old.removeEntry(p.getName());
         if (displayMode()) {
             // 원래 이름표는 숨기고, 한글닉 글씨를 따로 띄운다 (tickTags)
             team.setPrefix("");
@@ -253,7 +255,7 @@ public final class PokiName extends JavaPlugin implements Listener, CommandExecu
                 team.setColor(ChatColor.GRAY);
             }
         }
-        team.addEntry(p.getName());
+        if (!hiddenWorld) team.addEntry(p.getName());
 
         // Tab 목록 이름 / 채팅 이름
         p.setPlayerListName(color(c.getString("tab-name", "{title}&f{nick}").replace("{title}", title).replace("{nick}", nick).replace("{name}", p.getName())));
@@ -298,7 +300,7 @@ public final class PokiName extends JavaPlugin implements Listener, CommandExecu
     }
 
     /** 지금 config 형식 버전 — 옛 config 를 고쳐줄 때 올림 */
-    private static final int CONFIG_VERSION = 7;
+    private static final int CONFIG_VERSION = 8;
     /** 귓속말 명령어 (마크 기본 + Essentials 별칭) */
     private static final String[] WHISPER = {"msg", "tell", "w", "whisper", "m", "t", "pm"};
 
@@ -419,8 +421,25 @@ public final class PokiName extends JavaPlugin implements Listener, CommandExecu
             c.set("chat.format", "{nick}&f: {message}");
             getLogger().info("config.yml: 채팅 한글닉 설정(chat) 추가");
         }
+        // v8: 이름표 숨김 월드 (데바데 미니게임)
+        if (!c.contains("hide-worlds", true)) {
+            c.set("hide-worlds", new ArrayList<>(List.of("deadnight")));
+            getLogger().info("config.yml: 이름표 숨김 월드(hide-worlds) 추가");
+        }
         c.set("config-version", CONFIG_VERSION);
         saveConfig();
+    }
+
+    /** 머리 위 한글닉·칭호를 안 띄우는 월드 (config hide-worlds) */
+    private boolean hiddenWorld(Player p) {
+        String w = p.getWorld().getName();
+        for (String s : getConfig().getStringList("hide-worlds")) if (s != null && s.trim().equalsIgnoreCase(w)) return true;
+        return false;
+    }
+
+    @EventHandler
+    public void onChangedWorld(org.bukkit.event.player.PlayerChangedWorldEvent e) {
+        apply(e.getPlayer()); // 숨김 월드에서 나오면 이름표 팀을 다시 맞춤
     }
 
     private boolean displayMode() {
@@ -454,7 +473,7 @@ public final class PokiName extends JavaPlugin implements Listener, CommandExecu
             }
             int stable = stableTicks.merge(id, 1, Integer::sum);
 
-            boolean hidden = p.isDead() || p.getGameMode() == GameMode.SPECTATOR || p.isInvisible();
+            boolean hidden = p.isDead() || p.getGameMode() == GameMode.SPECTATOR || p.isInvisible() || hiddenWorld(p);
             boolean show = !hidden && stable >= waitTicks;
 
             // 칭호 배지: 한글닉 글씨가 있으면 그 위, 없으면 원래 이름표 위

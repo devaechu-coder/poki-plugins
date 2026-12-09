@@ -3,7 +3,7 @@
 # 바꾼 뒤 /한글닉 리로드
 
 # config 형식 버전 (플러그인이 관리 — 건드리지 않기)
-config-version: 7
+config-version: 8
 
 # 머리 위 이름표
 nametag:
@@ -25,6 +25,10 @@ nametag:
   suffix: ''
   # 원래 마크닉 색 (GRAY, WHITE, YELLOW, GREEN, AQUA, RED 등)
   name-color: GRAY
+
+# 머리 위 한글닉·칭호 배지를 안 띄우는 월드 (데바데 같은 미니게임 — 이름표로 위치가 들키지 않게)
+hide-worlds:
+  - deadnight
 
 # Tab 목록에 보이는 이름 ({title} 칭호, {nick} 한글닉, {name} 마크닉)
 tab-name: '{title}&f{nick}'
