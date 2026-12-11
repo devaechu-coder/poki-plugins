@@ -9,7 +9,7 @@
 # 새 칭호: 리소스팩에 배지 PNG + 글자 코드 추가 → 여기 추가 → /칭호 리로드
 
 # 기본 칭호 목록 버전 (플러그인이 관리 — 건드리지 않기)
-version: 10
+version: 11
 
 titles:
   초보:
@@ -221,4 +221,10 @@ titles:
     type: image
     glyph: 'E123'
     chat: '&#FF8FC8[도트아트의 신]'
+    tier: '희귀'
+  도감에_미친자:
+    name: '도감에 미친자'
+    type: image
+    glyph: 'E124'
+    chat: '&#FF6FA8[도감에 미친자]'
     tier: '희귀'
