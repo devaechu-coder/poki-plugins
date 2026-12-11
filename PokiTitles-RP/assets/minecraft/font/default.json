@@ -320,6 +320,15 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "poki:font/titles/t36.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue124"
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "\ue800": -1,
