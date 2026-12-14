@@ -329,6 +329,24 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "poki:font/titles/t37.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue125"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "poki:font/titles/t38.png",
+      "height": 17,
+      "ascent": 15,
+      "chars": [
+        "\ue126"
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "\ue800": -1,
